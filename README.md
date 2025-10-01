@@ -45,7 +45,7 @@ Dự án xây dựng một hệ thống nhận diện khuôn mặt hoàn chỉnh
 
 1.  **Clone repository về máy**:
     ```bash
-    git clone <URL_CUA_REPOSITORY>
+    git clone https://github.com/Nemmer772004/Face-Recognite-AI-Edge-VietNam.git
     cd Face-Recognite-AI-Edge-VietNam
     ```
 
