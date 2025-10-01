@@ -5,7 +5,7 @@ Dự án xây dựng một hệ thống nhận diện khuôn mặt hoàn chỉnh
 # Demo
 Mô hình có khả năng nhạn diện khuôn mặt. Dưới đây là một ví dụ về kết quả phát hiện trên một ảnh trong tập dữ liệu thử nghiệm.
 
-![Ví dụ phát hiện cháy](data/1.png)
+![Ví dụ phát hiện cháy](database/1.png)
 
 ## Tính Năng Chính
 
