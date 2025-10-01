@@ -1,0 +1,12 @@
+faiss-cpu
+tensorflow
+keras
+onnxruntime
+openvino
+opencv-python
+mtcnn
+ultralytics
+numpy
+streamlit
+streamlit-webrtc
+Pillow
