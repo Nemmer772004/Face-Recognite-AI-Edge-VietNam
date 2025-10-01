@@ -2,6 +2,11 @@
 
 Dự án xây dựng một hệ thống nhận diện khuôn mặt hoàn chỉnh, có khả năng hoạt động hiệu quả trên các thiết bị có cấu hình thấp (thiết bị edge). Hệ thống cho phép đăng ký, nhận diện, cập nhật và quản lý danh tính khuôn mặt trong thời gian thực.
 
+# Demo
+Mô hình có khả năng nhạn diện khuôn mặt. Dưới đây là một ví dụ về kết quả phát hiện trên một ảnh trong tập dữ liệu thử nghiệm.
+
+![Ví dụ phát hiện cháy](data/1.png)
+
 ## Tính Năng Chính
 
 - **Nhận diện thời gian thực**: Nhận diện và xác định danh tính nhiều khuôn mặt cùng lúc qua webcam.
