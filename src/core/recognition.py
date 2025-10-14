@@ -91,11 +91,11 @@ class Regconizer():
         
         for dist, name, bb, id in zip(distances, names, self.bbs, ids):
             # Chọn nhãn cho bbs
-            if dist[0] > conf.threshold_distance:
+            if dist[0] <= conf.threshold_distance:
                 text = f"{id[0]} - {name[0]} ({dist[0]:.2f})"
             else:
                 text = "Unknown"
-            
+
             # Vẽ bbs và nhãn lên màn
             self.img_with_bbs = draw_box_text(self.img_with_bbs, bb, text)
         

@@ -1,98 +1,106 @@
-# Hệ Thống Nhận Diện Khuôn Mặt AI trên Thiết Bị Edge
+# Hệ Thống Nhận Diện Khuôn Mặt Cho Bán Lẻ Thông Minh
 
-Dự án xây dựng một hệ thống nhận diện khuôn mặt hoàn chỉnh, có khả năng hoạt động hiệu quả trên các thiết bị có cấu hình thấp (thiết bị edge). Hệ thống cho phép đăng ký, nhận diện, cập nhật và quản lý danh tính khuôn mặt trong thời gian thực.
+Dự án mở rộng nền tảng nhận diện khuôn mặt ban đầu thành một giải pháp bán lẻ hoàn chỉnh với phân quyền rõ ràng giữa **quản trị viên** và **nhân viên bán hàng**. Giao diện điều khiển mới được xây dựng bằng **Flask + HTML/CSS thuần**, đảm bảo hiệu năng, dễ tùy biến và không phụ thuộc Streamlit. Hệ thống hỗ trợ nhận diện khách hàng, quản trị dữ liệu sản phẩm, khách hàng, nhật ký hoạt động và báo cáo doanh thu.
 
-# Demo
-Mô hình có khả năng nhạn diện khuôn mặt. Dưới đây là một ví dụ về kết quả phát hiện trên một ảnh trong tập dữ liệu thử nghiệm.
+## Điểm Nổi Bật
 
-![Ví dụ phát hiện cháy](database/1.png)
+- **Đăng nhập & phân quyền**: phiên đăng nhập bảo vệ bằng PBKDF2, hỗ trợ vai trò `admin` và `staff`.
+- **Quản trị viên**:
+  - Tạo, khóa/mở khóa tài khoản nhân viên, đổi mật khẩu.
+  - Quản lý danh mục và sản phẩm, điều chỉnh tồn kho.
+  - Quản trị dữ liệu nhận diện (đổi tên, xóa, gộp hồ sơ, tái huấn luyện).
+  - Dashboard tổng quan: doanh số, khách thân thiết, hiệu suất nhân viên, nhật ký đăng nhập/hoạt động/nhận diện.
+- **Nhân viên bán hàng**:
+  - Làm việc trên dashboard HTML với thanh điều hướng bên trái, camera POS tự động bật và quét khuôn mặt liên tục.
+  - Tự động nhận diện khách quen, hiển thị lịch sử mua, gợi ý sản phẩm cá nhân hóa.
+  - Đăng ký khách mới bằng nút “Quay 10 giây đăng ký khuôn mặt”, lưu video, sinh embedding và tạo hồ sơ CRM.
+  - Tìm kiếm sản phẩm, quản lý giỏ hàng, tạo đơn bán; hệ thống tự trừ tồn kho và ghi nhật ký.
 
-## Tính Năng Chính
+## Kiến Trúc & Công Nghệ
 
-- **Nhận diện thời gian thực**: Nhận diện và xác định danh tính nhiều khuôn mặt cùng lúc qua webcam.
-- **Quản lý cơ sở dữ liệu**:
-    - **Đăng ký**: Thêm người mới vào CSDL từ nhiều nguồn: live webcam, video có sẵn, hoặc thư mục ảnh.
-    - **Cập nhật**: Bổ sung thêm hình ảnh/video cho người đã có trong CSDL để cải thiện độ chính xác.
-    - **Xóa**: Xóa người dùng khỏi CSDL.
-- **Khởi tạo nhanh**: Xây dựng CSDL từ một thư mục chứa các ảnh đã được phân loại sẵn.
-- **Lựa chọn Camera**: Cho phép người dùng chọn camera đầu vào nếu có nhiều camera được kết nối.
+- **Python**, **Flask**, **HTML/CSS** (giao diện quản trị và bán hàng).
+- **MongoDB** (mặc định `mongodb://localhost:27017/deep-face-shop`) lưu trữ tài khoản, sản phẩm, đơn hàng, khách hàng, nhật ký.
+- **FAISS** + **FaceNet** cho nhận diện khuôn mặt; **YOLO** cho phát hiện khuôn mặt.
+- **OpenCV**, **NumPy** cho xử lý hình ảnh/video.
 
-## Công Nghệ Sử Dụng
-
-- **Ngôn ngữ**: Python
-- **Giao diện người dùng**: Tkinter (giao diện chính), Streamlit (có thể cho các thử nghiệm khác)
-- **Xử lý ảnh và video**: OpenCV
-- **Học sâu (Deep Learning)**:
-    - **Trích xuất đặc trưng**: FaceNet (thông qua Keras/TensorFlow).
-    - **Phát hiện khuôn mặt**: MTCNN, và có thể là các mô hình từ Ultralytics (YOLO).
-- **Cơ sở dữ liệu vector**: Faiss (từ Facebook AI) để tìm kiếm và so khớp vector đặc trưng với tốc độ cao.
-- **Tối ưu hóa**: Hỗ trợ ONNX Runtime và OpenVINO để tăng tốc độ thực thi trên các nền tảng khác nhau.
-
-## Cấu Trúc Thư Mục
+## Cấu Trúc Quan Trọng
 
 ```
-/
-├── app_ui.py               # File chạy giao diện chính của ứng dụng
-├── requirements.txt        # Các thư viện Python cần thiết
+.
+├── app.py                     # Ứng dụng Flask chính (dashboard admin & staff)
+├── templates/                 # Bộ giao diện HTML
+├── static/css/style.css       # Bộ giao diện CSS
+├── app_ui.py                  # Giao diện Tkinter cũ (tham khảo)
+├── src/
+│   ├── core/                  # Nhận diện, phát hiện, quản lý vector FAISS
+│   ├── data/db.py             # Kết nối + chỉ mục MongoDB
+│   ├── processing/            # Xử lý video/ảnh tạo embedding
+│   ├── services/              # Lớp nghiệp vụ (user/product/order/customer/analytics/face)
 ├── database/
-│   ├── face_index.faiss    # File chỉ mục của Faiss chứa vector khuôn mặt
-│   ├── map_id_name.json    # File map giữa ID và Tên người dùng
-│   └── data/               # Thư mục chứa dữ liệu gốc (ảnh, video)
-├── models/                 # Chứa các mô hình AI (FaceNet, model phát hiện,...)
-├── src/                    # Mã nguồn chính của dự án
-│   ├── core/               # Các thành phần cốt lõi (nhận diện, CSDL vector)
-│   ├── processing/         # Các hàm xử lý video, ảnh
-│   └── utils.py            # Các hàm tiện ích
-└── legacy_scripts/         # Các script cũ hơn để thao tác với CSDL
+│   ├── face_index.faiss       # FAISS index
+│   ├── map_id_name.json       # Map Face ID ↔ tên
+│   └── data/                  # Video/ảnh gốc theo từng khách
+└── legacy_scripts/            # Script hỗ trợ huấn luyện lại từ ảnh
 ```
 
-## Hướng Dẫn Cài Đặt
+## Cài Đặt Nhanh
 
-1.  **Clone repository về máy**:
-    ```bash
-    git clone https://github.com/Nemmer772004/Face-Recognite-AI-Edge-VietNam.git
-    cd Face-Recognite-AI-Edge-VietNam
-    ```
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-2.  **Tạo môi trường ảo** (khuyến khích):
-    ```bash
-    python -m venv .venv
-    source .venv/bin/activate  # Trên Windows: .venv\Scripts\activate
-    ```
+> Lưu ý: `tensorflow`, `faiss-cpu`, `ultralytics` (và các phụ thuộc xử lý video như `opencv-python`) có thể mất thời gian cài đặt.
 
-3.  **Cài đặt các thư viện cần thiết**:
-    ```bash
-    pip install -r requirements.txt
-    ```
-    *Lưu ý: Quá trình cài đặt `tensorflow` và `faiss-cpu` có thể mất một chút thời gian.*
+### Cấu hình MongoDB
 
-## Hướng Dẫn Sử Dụng
+- Mặc định ứng dụng kết nối `mongodb://localhost:27017/deep-face-shop`.
+- Có thể thay đổi bằng biến môi trường:
+  ```bash
+  export MONGO_URI="mongodb://<user>:<pass>@<host>:<port>/<database>"
+  ```
+- Đảm bảo MongoDB đang chạy trước khi khởi động ứng dụng.
 
-1.  **Chạy ứng dụng**:
-    Thực thi file `app_ui.py` để mở giao diện chính.
-    ```bash
-    python app_ui.py
-    ```
+## Khởi Chạy Ứng Dụng HTML
 
-2.  **Các chức năng chính trên giao diện**:
-    - **Nhận diện khuôn mặt**: Mở camera và bắt đầu quá trình nhận diện trong thời gian thực.
-    - **Đăng ký khuôn mặt mới**:
-        - Nhập ID (số) và Tên cho người mới.
-        - Chọn nguồn dữ liệu:
-            - *Live Webcam*: Quay video trực tiếp trong 30 giây.
-            - *File Video*: Chọn một file video có sẵn.
-            - *Thư mục ảnh*: Chọn một thư mục chứa các ảnh của người đó.
-        - Hệ thống sẽ tự động xử lý và thêm vào CSDL.
-    - **Cập nhật khuôn mặt đã có**: Tương tự như đăng ký, nhưng chỉ cần nhập ID của người đã có để bổ sung dữ liệu.
-    - **Xóa khuôn mặt**: Nhập ID của người cần xóa và xác nhận.
-    - **Khởi tạo DB từ ảnh**: (Chức năng nâng cao) Dùng script `legacy_scripts/create_database.py` để tạo CSDL từ một thư mục được tổ chức sẵn.
-    - **Cài đặt Camera**: Chọn camera mặc định để sử dụng cho các chức năng live.
+```bash
+./start.sh
+# hoặc
+python app.py
+```
 
-### Ví dụ: Đăng ký người dùng mới từ thư mục ảnh
+- Tài khoản mặc định: `admin` / `Admin@123`.
+- Sau khi đăng nhập:
+  - **Admin** điều hướng qua sidebar tới Tổng quan, Tài khoản, Sản phẩm, Dữ liệu nhận diện, Báo cáo.
+  - **Staff** sử dụng mục *Bán hàng* để nhận diện khách hàng qua ảnh/clip, quản lý giỏ hàng và tạo đơn; mục *Khách hàng* và *Lịch sử đơn hàng* để tra cứu thông tin.
 
-1.  Nhấn nút "Đăng ký khuôn mặt mới".
-2.  Nhập ID (ví dụ: `101`) và Tên (ví dụ: `Nguyen Nam`).
-3.  Nhấn "Tiếp tục".
-4.  Nhấn nút "Từ Thư mục ảnh".
-5.  Chọn thư mục chứa các ảnh của "Nguyen Van A".
-6.  Hệ thống sẽ xử lý và thông báo khi hoàn tất. Giờ đây, "Nguyen Van A" đã có thể được nhận diện.
+## Quy Trình Bán Hàng Cho Nhân Viên
+
+1. Mở mục **Bán hàng**, hệ thống bật camera và nhận diện khách quen.
+2. Nếu khách quen:
+   - Hiển thị hồ sơ CRM, lịch sử ghé, tổng chi tiêu, gợi ý sản phẩm dựa trên lịch sử mua.
+3. Nếu khách mới:
+   - Nhấn **“Quay 10 giây đăng ký”**, camera ghi video, hệ thống tạo embedding, lưu video và tạo hồ sơ khách.
+4. Tìm kiếm sản phẩm → thêm vào giỏ → chọn thanh toán → **Tạo đơn hàng**.
+5. Đơn hàng được ghi vào MongoDB, tồn kho trừ tự động, nhật ký hoạt động cập nhật.
+
+## Quản Trị Dữ Liệu Nhận Diện
+
+- **Đổi tên**: cập nhật map Face ID ↔ tên và đồng bộ thư mục dữ liệu gốc.
+- **Gộp hồ sơ**: chuyển embedding/video/ảnh từ ID trùng vào ID chính, gom dữ liệu CRM, tránh trùng khách.
+- **Xóa**: loại bỏ embedding khỏi FAISS, xóa dữ liệu video/ảnh, gỡ liên kết trong CRM.
+- **Đào tạo lại**: dùng thư mục ảnh phân loại sẵn (`./images/{id}_{name}`) để tái tạo database.
+
+## Giao Diện Tkinter Cũ
+
+File `app_ui.py` vẫn được giữ lại để tham khảo hoặc dùng trong môi trường không hỗ trợ trình duyệt. Tuy nhiên, toàn bộ chức năng mới (quản lý tài khoản, sản phẩm, báo cáo, bán hàng) nằm trong ứng dụng Flask HTML.
+
+## Hỗ Trợ & Đóng Góp
+
+- Thêm mô hình, cải thiện pipeline nhận diện: cập nhật trong `src/core`.
+- Viết test/fixture cho lớp dịch vụ: `src/services`.
+- Báo lỗi & đề xuất qua Issues/PR.
+
+Chúc bạn triển khai thành công hệ thống nhận diện cho cửa hàng thông minh! 🎉
